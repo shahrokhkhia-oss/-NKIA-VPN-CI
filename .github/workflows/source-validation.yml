@@ -27,6 +27,7 @@ jobs:
           repository: shahrokhkhia-oss/NKIA-VPN
           ref: ${{ inputs.source_ref }}
           token: ${{ secrets.NKIA_SOURCE_READ_TOKEN }}
+          persist-credentials: false
           path: source
 
       - name: Set up Java
