@@ -55,7 +55,7 @@ jobs:
           encrypt = pathlib.Path("tools/encrypt_strings.py").read_text()
           lock = pathlib.Path("app/src/main/java/com/uacspoofer/mobile/security/SignatureLock.kt").read_text()
           default_cert = re.search(r'DEFAULT_CERT = "([^"]+)"', encrypt).group(1).replace(":", "").upper()
-          pinned_cert = re.search(r'?: "([0-9A-F:]{64,})"', gradle).group(1).replace(":", "").upper()
+          pinned_cert = re.search(r'"([0-9A-F]{2}(?::[0-9A-F]{2}){31})"', gradle).group(1).replace(":", "").upper()
           assert default_cert == pinned_cert, "Encrypted-string generator certificate does not match app signing pin"
           calculated = subprocess.check_output(["python3", "tools/engine_fingerprint.py"], text=True).strip()
           expected = re.search(r'EXPECTED_ENGINE_KEY_FP\s*=\s*"([0-9a-f]+)"', lock).group(1)
