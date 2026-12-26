@@ -1,0 +1,47 @@
+name: NKIA Signing Preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: none
+
+jobs:
+  signing_preflight:
+    name: Validate release keystore
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${SIGNING_KEYSTORE_B64}" || -z "${SIGNING_PASSWORD}" ]]; then
+            echo "::error::Required signing secrets are missing."
+            exit 1
+          fi
+          echo "Required signing secrets are present."
+
+      - name: Verify keystore and certificate fingerprint
+        shell: bash
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          set +x
+          tmp_keystore="$(mktemp)"
+          trap 'rm -f "$tmp_keystore"' EXIT
+          printf '%s' "$SIGNING_KEYSTORE_B64" | base64 --decode > "$tmp_keystore"
+          keytool -list -v -keystore "$tmp_keystore" -storepass "$SIGNING_PASSWORD" > /tmp/keystore-info.txt
+          actual="$(awk -F': ' '/SHA256:/{gsub(/:/,"",$2); print toupper($2); exit}' /tmp/keystore-info.txt)"
+          expected="F7F0108682E010FE90BF2CB378B15EA69EC24764EF F E83C8B539D11879215EC3"
+          expected="$(printf '%s' "$expected" | tr -d ' ')"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Keystore certificate fingerprint does not match the approved certificate."
+            exit 1
+          fi
+          echo "PASS: keystore opens and certificate fingerprint matches."
+          rm -f /tmp/keystore-info.txt
