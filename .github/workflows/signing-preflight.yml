@@ -36,7 +36,8 @@ jobs:
           tmp_info="$(mktemp)"
           trap 'rm -f "$tmp_keystore" "$tmp_info"' EXIT
           printf '%s' "$SIGNING_KEYSTORE_B64" | base64 --decode > "$tmp_keystore"
-          keytool -list -v -keystore "$tmp_keystore" -storepass "$SIGNING_PASSWORD" > "$tmp_info"
+          keytool -list -keystore "$tmp_keystore" -storepass "$SIGNING_PASSWORD" -alias simorgh >/dev/null
+          keytool -list -v -keystore "$tmp_keystore" -storepass "$SIGNING_PASSWORD" -alias simorgh > "$tmp_info"
           actual="$(awk -F': ' '/SHA256:/{gsub(/:/,"",$2); print toupper($2); exit}' "$tmp_info")"
           expected="F7F0108682E010FE90BF2CB378B15EA69EC24764EFFE83C8B539D11879215EC3"
           if [[ "$actual" != "$expected" ]]; then
