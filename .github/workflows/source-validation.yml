@@ -1,0 +1,88 @@
+name: NKIA private-source validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private NKIA-VPN branch or commit to validate
+        required: true
+        type: string
+        default: ops/signing-preflight-20261226
+
+permissions:
+  contents: none
+
+concurrency:
+  group: nkia-private-source-validation
+  cancel-in-progress: true
+
+jobs:
+  source-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout private NKIA source
+        uses: actions/checkout@v4
+        with:
+          repository: shahrokhkhia-oss/NKIA-VPN
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.NKIA_SOURCE_READ_TOKEN }}
+          path: source
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 ndk;26.3.11579264 cmake;3.22.1'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify signature-derived assets are synchronized
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/encrypt_strings.py
+          git diff --exit-code -- app/src/main/java/com/uacspoofer/mobile/security/EncryptedStrings.kt
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          gradle = pathlib.Path("app/build.gradle.kts").read_text()
+          encrypt = pathlib.Path("tools/encrypt_strings.py").read_text()
+          lock = pathlib.Path("app/src/main/java/com/uacspoofer/mobile/security/SignatureLock.kt").read_text()
+          default_cert = re.search(r'DEFAULT_CERT = "([^"]+)"', encrypt).group(1).replace(":", "").upper()
+          pinned_cert = re.search(r'?: "([0-9A-F:]{64,})"', gradle).group(1).replace(":", "").upper()
+          assert default_cert == pinned_cert, "Encrypted-string generator certificate does not match app signing pin"
+          calculated = subprocess.check_output(["python3", "tools/engine_fingerprint.py"], text=True).strip()
+          expected = re.search(r'EXPECTED_ENGINE_KEY_FP\s*=\s*"([0-9a-f]+)"', lock).group(1)
+          assert calculated == expected, "SignatureLock engine fingerprint is stale"
+          print("PASS: certificate pin, encrypted strings, and engine-lock fingerprint agree.")
+          PY
+
+      - name: Run focused security and Smart Auto JVM tests (no APK build)
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest \
+            --tests 'com.uacspoofer.mobile.security.SecretsTest' \
+            --tests 'com.uacspoofer.mobile.simorgh.auto.SmartAutoTest' \
+            --tests 'com.uacspoofer.mobile.simorgh.auto.NetworkEngineBoardTest' \
+            --tests 'com.uacspoofer.mobile.security.UpdateGateTest' \
+            --no-daemon --stacktrace
+
+      - name: Confirm no APK or release was produced
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if find app/build/outputs/apk -type f -name '*.apk' -print -quit 2>/dev/null | grep -q .; then
+            echo "::error::Unexpected APK output found; this validation workflow must not build APKs."
+            exit 1
+          fi
+          echo "PASS: no APK build or release step was run."
