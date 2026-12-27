@@ -1,6 +1,10 @@
 name: NKIA private-source validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/source-validation.yml'
   workflow_dispatch:
     inputs:
       source_ref:
@@ -25,7 +29,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: shahrokhkhia-oss/NKIA-VPN
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || 'fix/internal-engine-network-reliability-20261227' }}
           token: ${{ secrets.NKIA_SOURCE_READ_TOKEN }}
           persist-credentials: false
           path: source
