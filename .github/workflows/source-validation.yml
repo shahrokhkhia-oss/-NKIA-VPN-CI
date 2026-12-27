@@ -7,7 +7,7 @@ on:
         description: Private NKIA-VPN branch or commit to validate
         required: true
         type: string
-        default: ops/signing-preflight-20261226
+        default: fix/internal-engine-network-reliability-20261227
 
 permissions:
   contents: none
@@ -19,7 +19,7 @@ concurrency:
 jobs:
   source-validation:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - name: Checkout private NKIA source
         uses: actions/checkout@v4
@@ -64,18 +64,13 @@ jobs:
           print("PASS: certificate pin, encrypted strings, and engine-lock fingerprint agree.")
           PY
 
-      - name: Run focused security and Smart Auto JVM tests (no APK build)
+      - name: Run complete app JVM unit-test suite (no APK build)
         working-directory: source
         shell: bash
         run: |
           set -euo pipefail
           chmod +x ./gradlew
-          ./gradlew :app:testDebugUnitTest \
-            --tests 'com.uacspoofer.mobile.security.SecretsTest' \
-            --tests 'com.uacspoofer.mobile.simorgh.auto.SmartAutoTest' \
-            --tests 'com.uacspoofer.mobile.simorgh.auto.NetworkEngineBoardTest' \
-            --tests 'com.uacspoofer.mobile.security.UpdateGateTest' \
-            --no-daemon --stacktrace
+          ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
 
       - name: Confirm no APK or release was produced
         working-directory: source
