@@ -1,3 +1,4 @@
+# Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
 name: NKIA private-source validation
 
 on:
