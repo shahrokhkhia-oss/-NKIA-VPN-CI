@@ -76,6 +76,28 @@ jobs:
           print("PASS: certificate pin, encrypted strings, and engine-lock fingerprint agree.")
           PY
 
+      - name: Select reachable Robolectric runtime artifact mirror
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact='org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar'
+          selected=''
+          for base in \
+            'https://repo.maven.apache.org/maven2' \
+            'https://maven.aliyun.com/repository/public' \
+            'https://repo.huaweicloud.com/repository/maven'; do
+            if curl --retry 1 --retry-delay 2 --connect-timeout 10 --max-time 30 -fsSL -o /dev/null "${base}/${artifact}"; then
+              selected="${base}"
+              break
+            fi
+          done
+          if [ -z "${selected}" ]; then
+            echo "::error::No configured Maven mirror could serve the required Robolectric runtime artifact."
+            exit 1
+          fi
+          echo "Selected Robolectric runtime mirror: ${selected}"
+          echo "JAVA_TOOL_OPTIONS=-Drobolectric.dependency.repo.id=nKIA-CI-mirror -Drobolectric.dependency.repo.url=${selected}" >> "$GITHUB_ENV"
+
       - name: Run complete app JVM unit-test suite (no APK build)
         working-directory: source
         shell: bash
