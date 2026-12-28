@@ -21,6 +21,7 @@ permissions:
 concurrency:
   group: nkia-private-source-validation
   # Preserve an active full-suite run; newer validations queue instead of cancelling it.
+  # This workflow-definition commit also triggers a fresh validation of the default private source ref.
   cancel-in-progress: false
 
 jobs:
