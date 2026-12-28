@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Private NKIA-VPN branch or commit to validate (defaults to consolidated reliability branch; full JVM suite; no APK build)
+        description: Private NKIA-VPN branch or commit to validate (defaults to current consolidated reliability branch; complete JVM suite only; never builds an APK)
         required: true
         type: string
         default: fix/internal-engine-network-reliability-20261227
