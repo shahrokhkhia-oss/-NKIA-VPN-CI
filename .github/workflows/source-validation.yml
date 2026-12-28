@@ -1,4 +1,5 @@
 # Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
+# Revalidate per-session Psiphon callback isolation and its stale-generation regression test.
 name: NKIA private-source validation
 
 on:
