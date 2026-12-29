@@ -1,7 +1,7 @@
 # Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
 # Revalidate HTTPS-first PoW quality probes and their HTTPS-only/fallback policy tests.
 # Revalidate per-session Psiphon callback isolation and its stale-generation regression test.
-# Includes the system-UID DownloadManager TUN traffic probe and shared CONNECTED-state gate.
+# Includes system-UID DownloadManager TUN verification, stale-CONNECTED recovery, and profile-latency integration.
 name: NKIA private-source validation
 
 on:
@@ -99,7 +99,7 @@ jobs:
           echo "Selected Robolectric runtime mirror: ${selected}"
           echo "JAVA_TOOL_OPTIONS=-Drobolectric.dependency.repo.id=nKIA-CI-mirror -Drobolectric.dependency.repo.url=${selected}" >> "$GITHUB_ENV"
 
-      - name: Run complete app JVM unit-test suite (no APK build)
+      - name: Run complete app JVM unit-test suite (TUN gate, stale-state recovery, and profile latency; no APK build)
         working-directory: source
         shell: bash
         run: |
