@@ -1,4 +1,5 @@
 # Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
+# Re-run complete source-only JVM validation after shared mobile/Wi-Fi recovery and bidirectional runtime-health changes (NKIA source commit b94c51902e7364b7cd8d1688b334c65631fc7df1).
 # Revalidate HTTPS-first PoW quality probes and their HTTPS-only/fallback policy tests.
 # Revalidate per-session Psiphon callback isolation and its stale-generation regression test.
 # Includes system-UID DownloadManager TUN verification, stale-CONNECTED recovery, and profile-latency integration.
