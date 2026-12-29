@@ -2,6 +2,7 @@
 # Revalidate HTTPS-first PoW quality probes and their HTTPS-only/fallback policy tests.
 # Revalidate per-session Psiphon callback isolation and its stale-generation regression test.
 # Includes system-UID DownloadManager TUN verification, stale-CONNECTED recovery, and profile-latency integration.
+# Revalidate the bounded cancellable Smart Auto post-connect latency probe.
 name: NKIA private-source validation
 
 on:
