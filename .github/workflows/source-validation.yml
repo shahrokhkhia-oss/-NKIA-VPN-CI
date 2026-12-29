@@ -1,6 +1,7 @@
 # Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
 # Revalidate HTTPS-first PoW quality probes and their HTTPS-only/fallback policy tests.
 # Revalidate per-session Psiphon callback isolation and its stale-generation regression test.
+# Includes the system-UID DownloadManager TUN traffic probe and shared CONNECTED-state gate.
 name: NKIA private-source validation
 
 on:

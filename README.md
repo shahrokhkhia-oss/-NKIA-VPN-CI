@@ -4,7 +4,7 @@ This public repository contains CI workflows only. The Android application sourc
 
 ## Safety rules
 
-- Workflows are manual-only (`workflow_dispatch`); there are no pull-request or push triggers.
+- Validation can be started manually, runs on its daily schedule, and is re-triggered when this workflow definition changes on `main`. There are no pull-request triggers and no automatic trigger from private-source commits.
 - This repository must never contain Android source, native engine binaries, keystores, Base64 keystore data, or passwords.
 - The signing preflight only validates the supplied release keystore and certificate fingerprint. It does not build an APK or publish a release.
 - The private-source validation workflow runs focused JVM tests and signature-derived asset consistency checks. It does not assemble APKs, publish engines, create tags, or update the public version manifest.
@@ -26,6 +26,6 @@ Never paste any token, keystore bytes, Base64 value, or password into an issue, 
 ## Workflows
 
 - **NKIA Signing Preflight** — validates the release keystore alias/password and approved SHA-256 certificate fingerprint; no source checkout or APK build.
-- **NKIA private-source validation** — checks the private branch selected by `source_ref`, verifies that the signing pin, generated encrypted strings, and engine-lock fingerprint agree, then runs focused JVM tests. The default source branch is `ops/signing-preflight-20261226`.
+- **NKIA private-source validation** — checks the private branch selected by `source_ref`, verifies that the signing pin, generated encrypted strings, and engine-lock fingerprint agree, then runs the complete `:app:testDebugUnitTest` suite without building or publishing an APK. The default source branch is `fix/internal-engine-network-reliability-20261227`.
 
 A successful preflight is not production-release approval. The installed Android package and signing-certificate migration path must be verified separately before any production APK is built or released.
