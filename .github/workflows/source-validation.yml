@@ -1,4 +1,5 @@
 # Explicitly revalidate the latest consolidated NKIA source after outbound SOCKS teardown hardening.
+# Trigger fresh full JVM validation for NKIA source head 5df0968f069b565afe4a9053e236719871b30bc4.
 # Re-run complete source-only JVM validation after shared mobile/Wi-Fi recovery and bidirectional runtime-health changes (NKIA source commit b94c51902e7364b7cd8d1688b334c65631fc7df1).
 # Queue a second pass after the all-tunnel-mode handover watcher landed (NKIA source commit dfa7e39490fdfd686435cbf9f293e25dabf08d40).
 # Revalidate HTTPS-first PoW quality probes and their HTTPS-only/fallback policy tests.
